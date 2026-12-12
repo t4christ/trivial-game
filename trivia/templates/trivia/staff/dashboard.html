@@ -1,0 +1,19 @@
+{% extends 'trivia/staff/base.html' %}{% load humanize %}
+{% block panel %}
+<div class="head"><h1>Overview</h1><a class="btn" href="{% url 'staff_question_upload' %}">Upload questions</a></div>
+{% if not credentials %}<p class="notice error" style="margin-bottom:1.5rem">The airtime provider isn’t connected, so winners are recorded but nothing is sent.</p>
+{% elif not campaign.payouts_enabled %}<p class="notice" style="margin-bottom:1.5rem">Sending airtime is turned off in Settings. Winners are recorded and will wait.</p>{% endif %}
+<dl class="figures">
+  <div><dt>Approved numbers</dt><dd>{{ numbers }}</dd></div><div><dt>Registered players</dt><dd>{{ players }}</dd></div><div><dt>Games played</dt><dd>{{ games }}</dd></div>
+  <div><dt>Winners</dt><dd>{{ winners }}</dd></div><div><dt>Airtime sent</dt><dd>₦{{ sent|intcomma }}</dd></div>
+</dl>
+<div class="split">
+  <div class="table"><table><thead><tr><th>Mode</th><th>Draws</th><th class="num">Prize</th><th>Status</th></tr></thead><tbody>
+    {% for row in modes %}<tr><td><b>{{ row.mode.name }}</b></td><td>{% for d, n in row.mode.mix.items %}{% if n %}{{ n }} {{ d }} {% endif %}{% endfor %}</td><td class="num">₦{{ row.mode.reward|intcomma }}</td><td><span class="tag {{ row.ready|yesno:'ready,short' }}">{{ row.ready|yesno:'Ready,Needs questions' }}</span></td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="table"><table><thead><tr><th>Questions in play</th><th class="num">Count</th></tr></thead><tbody>
+    {% for pool in pools %}<tr><td><a href="{% url 'staff_questions' %}?difficulty={{ pool.slug }}">{{ pool.name }}</a></td><td class="num">{{ pool.count }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% if problems or waiting %}<p style="margin-top:1.5rem"><a href="{% url 'staff_winners' %}">{{ waiting }} waiting to send, {{ problems }} need attention</a></p>{% endif %}
+{% endblock %}

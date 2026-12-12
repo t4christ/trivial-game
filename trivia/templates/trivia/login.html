@@ -1,0 +1,14 @@
+{% extends 'trivia/base.html' %}
+{% block title %}Log in | Free Airtime Trivia{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Log in</h1>
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% for error in form.non_field_errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+    {% for field in form.visible_fields %}{% include 'trivia/_field.html' %}{% endfor %}
+    <button class="btn btn-wide">Log in</button>
+  </form>
+  <p class="after">New here? <a href="{% url 'register' %}">Register to play</a></p>
+</section>
+{% endblock %}

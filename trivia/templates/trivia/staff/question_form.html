@@ -1,0 +1,11 @@
+{% extends 'trivia/staff/base.html' %}
+{% block panel %}
+<div class="head"><h1>{% if question %}Edit question{% else %}Add a question{% endif %}</h1></div>
+<form method="post" class="card" style="max-width:44rem">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="notice error">{{ e }}</p>{% endfor %}
+  {% include 'trivia/_field.html' with field=form.text %}
+  <div class="grid2">{% for f in form.visible_fields %}{% if f.name != 'text' and f.name != 'is_active' %}{% include 'trivia/_field.html' with field=f %}{% endif %}{% endfor %}</div>
+  <label class="row">{{ form.is_active }} In play</label>
+  <div class="row"><button class="btn">Save</button>{% if not question %}<button class="btn btn-quiet" name="another" value="1">Save and add another</button>{% endif %}<a href="{% url 'staff_questions' %}">Cancel</a></div>
+</form>
+{% endblock %}

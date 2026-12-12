@@ -1,0 +1,43 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#00532a">
+<meta name="description" content="Answer questions about Etinan State Constituency and earn free airtime.">
+<title>{% block title %}Free Airtime Trivia{% endblock %}</title>
+<link rel="icon" href="{% static 'trivia/icon.svg' %}" type="image/svg+xml">
+<link rel="preload" href="{% static 'trivia/fonts/bricolage-grotesque-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'trivia/trivia.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="{% url 'home' %}">
+    {% if campaign.logo %}<img src="{{ campaign.logo.url }}" alt="{{ campaign.party_name }}">
+    {% else %}<span class="brand-mark" aria-hidden="true">{{ campaign.party_short_name }}</span>{% endif %}
+    <span class="brand-text"><strong>Free Airtime Trivia</strong><span>{{ campaign.party_name }}</span></span>
+  </a>
+  <nav aria-label="Account">
+    {% if user.is_authenticated %}
+      {% if user.is_staff %}<a href="{% url 'staff_dashboard' %}">Staff portal</a>{% endif %}
+      <span class="who">{{ display_name }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="btn btn-small" href="{% url 'register' %}">Register</a>
+    {% endif %}
+  </nav>
+</header>
+{% block subnav %}{% endblock %}
+<main id="main">
+  {% if messages %}<div class="notices" role="status">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="foot">
+  <p><strong>{{ campaign.party_name }}</strong></p>
+  <p><a href="{% url 'terms' %}">Terms and conditions</a> <a href="{{ campaign.website_url }}">Etinan State Constituency website</a></p>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

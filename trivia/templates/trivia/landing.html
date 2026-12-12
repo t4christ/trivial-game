@@ -1,0 +1,22 @@
+{% extends 'trivia/base.html' %}{% load humanize %}
+{% block body_class %}landing{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>How well do you know Etinan?</h1>
+    <p>Answer every question before the 60 seconds run out and we’ll credit your line with free airtime.</p>
+    {% if campaign.state == 'closed' %}<p class="hero-note">The trivia has closed. Thank you for playing.</p>
+    {% else %}<p class="actions"><a class="btn btn-light" href="{% url 'register' %}">Register to play</a><a class="btn btn-ghost" href="{% url 'login' %}">Log in</a></p>
+    <p class="hero-note">{% if campaign.state == 'upcoming' %}Opens {{ campaign.starts_at|date:"j F Y" }}.{% else %}Open until {{ campaign.ends_at|date:"j F Y" }}.{% endif %}</p>{% endif %}
+  </div>
+  <div class="fan" aria-hidden="true">{% for mode in modes %}<div class="voucher {{ mode.slug }}">{% include 'trivia/_voucher.html' %}</div>{% endfor %}</div>
+</section>
+<section class="how">
+  <h2>How it works</h2>
+  <ol>
+    <li><h3>Register your number</h3><p>Use the phone number you want credited, then add your ward and village. It’s for approved numbers of people living in the constituency.</p></li>
+    <li><h3>Pick a mode</h3><p>{% for mode in modes %}{{ mode.name }} has {{ mode.question_count }} questions for ₦{{ mode.reward|intcomma }}. {% endfor %}</p></li>
+    <li><h3>Answer A, B, C or D</h3><p>Get every answer right in time and you win. You can try again if you miss, and each number can win airtime once.</p></li>
+  </ol>
+</section>
+{% endblock %}

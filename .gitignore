@@ -91,3 +91,6 @@ target/
 .elasticbeanstalk/*
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
+
+# Starter questions ship with the app
+!trivia/data/*.csv

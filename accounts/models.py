@@ -51,6 +51,8 @@ class MyUser(AbstractBaseUser):
 	    verbose_name='email address',
 	    max_length=255,
 	    unique=True,
+	    null=True,
+	    blank=True,
 	)
 	first_name = models.CharField(
 			max_length=120,
@@ -91,7 +93,7 @@ class MyUser(AbstractBaseUser):
 	    # The user is identified by their email address
 	    return self.first_name
 
-	def __unicode__(self):
+	def __str__(self):
 	    return self.username
 
 	def has_perm(self, perm, obj=None):

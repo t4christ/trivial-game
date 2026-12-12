@@ -16,13 +16,21 @@ import os
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+#Environment variables
+import dotenv
+from dotenv import load_dotenv
+dotenv.load_dotenv()
+load_dotenv(os.path.join(BASE_DIR, '.env'))
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/1.9/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+# Off unless DEBUG=True is set in the environment or .env (local development).
+DEBUG = os.environ.get('DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
 
 FIXTURE_DIRS = (
@@ -32,16 +40,20 @@ FIXTURE_DIRS = (
 
 
 
-#Environment variables
-import dotenv
-from dotenv import load_dotenv
-dotenv.load_dotenv()
-load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 
-SECRET_KEY = 'sm@g)(fbwdh5wc*xe@j++m9rh^uza5se9a57c5ptwkg*b@ki0x'
+# Set SECRET_KEY in the production environment; the fallback is public in git.
+SECRET_KEY = os.environ.get('SECRET_KEY', 'sm@g)(fbwdh5wc*xe@j++m9rh^uza5se9a57c5ptwkg*b@ki0x')
 
 ALLOWED_HOSTS = ['*']
+
+# Django 4+ rejects HTTPS form posts that arrive through a proxy unless the
+# public origin is listed here.
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    'CSRF_TRUSTED_ORIGINS',
+    'https://gist.wstreams.com,https://freeairtime.wstreams.com,'
+    'https://etinansc.com,https://*.etinansc.com',
+).split(',')
   
 # Application definition
 
@@ -54,8 +66,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     # third party
     'crispy_forms',
+    'crispy_bootstrap4',
     'storages',
     'gunicorn',
 
@@ -65,7 +79,8 @@ INSTALLED_APPS = [
     'django_celery_results',
     'erc',
     'taptap',
-    'recharge',    
+    'recharge',
+    'trivia',
 ]
 
 
@@ -79,7 +94,9 @@ ERC_USER = os.environ.get('ERC_USER')
 ERC_PASS = os.environ.get('ERC_PASS')
 ERC_LOGIN_URL = 'https://clients.primeairtime.com/api/auth'
 ERC_TOPUP_INFO = 'https://clients.primeairtime.com/api/topup/info/%(msisdn)s'
-ERC_TOPUP_URL = 'https://clients.primeairtime.com/api/topup/exec/%(msisdn)s'
+ERC_TOPUP_URL = 'https://clients.primeairtime.com/api/topup/exec/%(msisdn)s/'
+# Leave empty to look up the right product for each phone's network.
+ERC_PRODUCT_ID = os.environ.get('ERC_PRODUCT_ID', '')
 
 COUNTRY_CODE = 'NG'
 
@@ -93,7 +110,11 @@ COUNTRY_CODE = 'NG'
 
 AUTH_USER_MODEL = 'accounts.MyUser'
 
+# Keep the existing integer primary keys (Django 6 defaults to BigAutoField).
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
+
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap4'
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 # MIDDLEWARE_CLASSES = [
@@ -134,6 +155,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'trivia.context_processors.campaign',
             ],
         },
     },
@@ -166,14 +188,14 @@ if DEBUG:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME':  os.path.join(BASE_DIR, 'db.sqlite3'),
+            'NAME':  os.environ.get('SQLITE_PATH', os.path.join(BASE_DIR, 'db.sqlite3')),
         }
     }
 else:
 
     DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('POSTGRES_DATABASE'),
         'USER': os.environ.get('POSTGRES_USER'),
         'PASSWORD': os.environ.get('POSTGRES_PASSWORD'),
@@ -217,8 +239,6 @@ TIME_ZONE = 'Africa/Lagos'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 
@@ -238,46 +258,11 @@ CELERY_TIMEZONE = TIME_ZONE
 
 
 CELERY_BEAT_SCHEDULE = {
-
-'airtime': {
-        'task': 'recharge_airtime',
-        'schedule': 120.0,
-        # 'args': (16, 16)
-    },
-
-'remove_airtime': {
-        'task': 'delete_airtime',
-        'schedule': 240.0,
-        # 'args': (16, 16)
-    },
-
-'airtime_level': {
-        'task': 'recharge_airtime_level',
-        'schedule': 90.0,
-        # 'args': (16, 16)
-    },
-
-
-
-'remove': {
-        'task': 'delete_game',
-        'schedule': 240.0,
-        # 'args': (16, 16)
-    },
-'recharge': {
-        'task': 'recharge_taptap',
-        'schedule': 120.0,
-        # 'args': (16, 16)
-    },
-
-
-'tap_sms': {
-        'task': 'taptap_sms',
+    'trivia_pay_rewards': {
+        'task': 'trivia.pay_rewards',
         'schedule': 60.0,
-        # 'args': (16, 16)
-    }
+    },
 }
-
 
 
 # os.environ["GOOGLE_APPLICATION_CREDENTIALS"]=os.path.join(BASE_DIR, 'secure-media-eb1f179c0076.json')
@@ -293,15 +278,19 @@ if DEBUG:
     STATIC_DIR,
     ]
     PROFILE_URL='profile_photo'
-    MEDIA_URL = "media/"
-    MEDIA_ROOT = os.path.join(os.path.dirname(BASE_DIR), "media")
+    MEDIA_URL = "/media/"
+    MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 
 else:
 
     # DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3BotoStorage'
     PROFILE_URL='profile_photo'
-    STATICFILES_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    STORAGES = {
+        # Uploaded logo and song. Containers are replaced on deploy, so keep them in S3.
+        'default': {'BACKEND': 'storages.backends.s3boto3.S3Boto3Storage', 'OPTIONS': {'location': 'media'}},
+        'staticfiles': {'BACKEND': 'storages.backends.s3boto3.S3Boto3Storage'},
+    }
     AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
     AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
     AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME')

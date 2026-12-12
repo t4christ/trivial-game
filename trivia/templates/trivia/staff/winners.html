@@ -1,0 +1,12 @@
+{% extends 'trivia/staff/base.html' %}{% load humanize %}
+{% block panel %}
+<div class="head"><h1>Winners</h1><a class="btn btn-quiet" href="{% querystring export=1 page=None %}">Download list</a></div>
+{% if not credentials or not campaign.payouts_enabled %}<p class="notice" style="margin-bottom:1rem">Airtime is not being sent right now. Winners wait here until it is turned on.</p>{% endif %}
+<form class="filters"><select name="status" aria-label="Status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}"{% if v == status %} selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn btn-quiet">Filter</button></form>
+<div class="table">{% if page.object_list %}<table><thead><tr><th>Phone</th><th>Mode</th><th class="num">Airtime</th><th>Status</th><th>Won</th><th></th></tr></thead><tbody>
+{% for r in page %}<tr><td class="nowrap">{{ r.phone }}</td><td>{{ r.mode_name }}</td><td class="num">₦{{ r.amount|intcomma }}</td><td><span class="tag {{ r.status }}">{{ r.get_status_display }}</span>{% if r.detail or r.reference %}<small>{{ r.detail }} {{ r.reference }}</small>{% endif %}</td><td class="nowrap">{{ r.created_at|date:"j M, g:i a" }}</td>
+<td>{% if r.status == 'failed' or r.status == 'review' or r.status == 'sending' %}<form method="post" action="{% url 'staff_winner_update' r.pk %}" class="row">{% csrf_token %}
+<button class="linklike" name="action" value="retry"{% if r.status != 'failed' %} onclick="return confirm('This airtime may already have been sent. Check with the provider first. Send it again?')"{% endif %}>Send again</button><button class="linklike" name="action" value="sent">Mark as sent</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">No winners here yet.</p>{% endif %}</div>
+{% include 'trivia/staff/_pages.html' %}
+{% endblock %}

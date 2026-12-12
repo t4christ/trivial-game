@@ -1,4 +1,4 @@
-FROM python:3.7-alpine
+FROM python:3.14-alpine
 
 # copy requirements.txt to /requirements.txt in the container
 # to avoid reinstalling packages when a container is rebuilt
@@ -21,8 +21,7 @@ RUN apk update && \
     jpeg-dev \
     libjpeg \
     libjpeg-turbo-dev \
-    && pip install -r /requirements.txt \
-    && pip install -e git+https://github.com/gbozee/django-paystack.git@master#egg=paystack 
+    && pip install -r /requirements.txt
     
 
 

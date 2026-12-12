@@ -5,3 +5,7 @@ kwrg.py
 *.xlsx
 *.csv
 .vscode
+env
+var
+media
+*.sqlite3

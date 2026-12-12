@@ -19,18 +19,13 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path,include
-from accounts.views import (login_view, register_view, logout_view)
 
 urlpatterns = [
     
     path('admin/', admin.site.urls),
-    path('register/', register_view, name='register'),
-    path('login/', login_view, name='login'),
-    path('logout/', logout_view, name='logout'),
-    path('', include("recharge.urls",namespace="recharge")),
-    path('', include("taptap.urls",namespace="taptap")),
-
-    #path('posts/$', "<appname>.views.<function_name>"),
+    # The old recharge and taptap games are no longer routed: they paid airtime
+    # without checking approved numbers or the one-win limit.
+    path('', include('trivia.urls')),
 ]
 
 if settings.DEBUG:

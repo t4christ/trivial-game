@@ -1,0 +1,20 @@
+{% extends 'trivia/base.html' %}{% load humanize %}
+{% block title %}Your result | Free Airtime Trivia{% endblock %}
+{% block body_class %}result {{ game.mode.slug }}{% endblock %}
+{% block content %}
+<section class="narrow centred">
+{% if reward %}
+  <div class="voucher {{ game.mode.slug }} big printed"><span class="voucher-top"><span>{{ game.mode.name }}</span><span>Airtime</span></span><span class="voucher-amount"><small>₦</small>{{ reward.amount|intcomma }}</span><span class="voucher-stub"><span>For {{ display_name }}</span></span></div>
+  <h1>Congratulations!</h1>
+  <p class="lede">You earned N{{ reward.amount|intcomma }} by completing the {{ game.mode.name }} mode, your line will be credited shortly</p>
+  <a class="btn btn-wide" href="{% url 'home' %}">Back to modes</a>
+{% else %}
+  <p class="score"><b>{{ game.score }}</b><span>out of {{ total }} correct</span></p>
+  {% if game.status == 'won' %}<h1>You got them all</h1><p class="lede">{% if user.is_staff %}This was a staff preview, so no airtime was earned.{% else %}No airtime this time. Each approved number can earn it once while the trivia is open.{% endif %}</p>
+  {% elif game.status == 'timeout' %}<h1>Time ran out</h1><p class="lede">You need to answer all {{ total }} questions within {{ game.seconds }} seconds.</p>
+  {% else %}<h1>Not quite</h1><p class="lede">You need all {{ total }} correct to complete {{ game.mode.name }} mode.</p>{% endif %}
+  <a class="btn btn-wide" href="{% url 'play' game.mode.slug %}">Play {{ game.mode.name }} again</a>
+  <p class="after"><a href="{% url 'home' %}">Choose another mode</a></p>
+{% endif %}
+</section>
+{% endblock %}

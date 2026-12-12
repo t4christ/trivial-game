@@ -1,0 +1,12 @@
+{% extends 'trivia/base.html' %}
+{% block title %}Staff portal | Free Airtime Trivia{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block subnav %}<nav class="tabs" aria-label="Staff portal">
+  <a href="{% url 'staff_dashboard' %}"{% if tab == 'dashboard' %} aria-current="page"{% endif %}>Overview</a>
+  <a href="{% url 'staff_questions' %}"{% if tab == 'questions' %} aria-current="page"{% endif %}>Questions</a>
+  <a href="{% url 'staff_numbers' %}"{% if tab == 'numbers' %} aria-current="page"{% endif %}>Approved numbers</a>
+  <a href="{% url 'staff_players' %}"{% if tab == 'players' %} aria-current="page"{% endif %}>Players</a>
+  <a href="{% url 'staff_winners' %}"{% if tab == 'winners' %} aria-current="page"{% endif %}>Winners</a>
+  <a href="{% url 'staff_settings' %}"{% if tab == 'settings' %} aria-current="page"{% endif %}>Settings</a>
+</nav>{% endblock %}
+{% block content %}<div class="wrap">{% block panel %}{% endblock %}</div>{% endblock %}

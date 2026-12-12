@@ -1,6 +1,8 @@
 from requests import get, post
 import os
 
+from django.conf import settings
+
 
 class SmsClient(object):
     """
@@ -17,6 +19,10 @@ class SmsClient(object):
         self._sender_id = sender_id
 
     def _request(self, method, url, data):
+        if settings.DEBUG:
+            # Local development: never contact the SMS provider.
+            print('SMS not sent (DEBUG):', data)
+            return {}
         url = '{base}{url}'.format(base=self._api_url, url=url)
         res = method(url, json=data, headers=self._headers)
         res.raise_for_status()

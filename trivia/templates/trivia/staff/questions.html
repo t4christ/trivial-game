@@ -1,0 +1,15 @@
+{% extends 'trivia/staff/base.html' %}
+{% block panel %}
+<div class="head"><h1>Questions</h1><div class="row"><a class="btn btn-quiet" href="{% url 'staff_question_upload' %}">Upload a file</a><a class="btn" href="{% url 'staff_question_add' %}">Add a question</a></div></div>
+<form class="filters">
+  <input type="search" name="q" value="{{ search }}" placeholder="Search questions" aria-label="Search questions">
+  <select name="difficulty" aria-label="Difficulty"><option value="">All difficulties</option>{% for v, l in difficulties %}<option value="{{ v }}"{% if v == difficulty %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="show" aria-label="Status"><option value="">In play</option><option value="retired"{% if show == 'retired' %} selected{% endif %}>Retired</option></select>
+  <button class="btn btn-quiet">Filter</button>
+</form>
+<div class="table">{% if page.object_list %}<table><thead><tr><th>Question</th><th>Difficulty</th><th>Answer</th><th></th></tr></thead><tbody>
+{% for q in page %}<tr><td class="q"><a href="{% url 'staff_question_edit' q.pk %}">{{ q.text }}</a><small>{% for l, t in q.options %}{{ l }}. {{ t }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></td><td><span class="tag {{ q.difficulty }}">{{ q.get_difficulty_display }}</span></td><td><b>{{ q.answer }}</b></td>
+<td><form method="post" action="{% url 'staff_question_toggle' q.pk %}">{% csrf_token %}<button class="linklike">{{ q.is_active|yesno:'Retire,Put back' }}</button></form></td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">No questions here yet. Add one, or upload a file.</p>{% endif %}</div>
+{% include 'trivia/staff/_pages.html' %}
+{% endblock %}

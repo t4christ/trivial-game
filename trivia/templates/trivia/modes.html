@@ -1,0 +1,16 @@
+{% extends 'trivia/base.html' %}{% load humanize %}
+{% block title %}Choose a mode | Free Airtime Trivia{% endblock %}
+{% block content %}
+<section class="wrap">
+  <h1>Select your mode</h1>
+  {% if not eligible %}<p class="notice error">{{ not_eligible }}</p>
+  {% elif user.is_staff %}<p class="lede">You’re logged in as staff, so your games are previews and never earn airtime.</p>
+  {% elif reward %}<p class="lede">You’ve earned ₦{{ reward.amount|intcomma }} for completing {{ reward.mode_name }} mode. {% if reward.status == 'paid' %}It has been sent to your line.{% else %}Your line will be credited shortly.{% endif %} You can keep playing for fun.</p>
+  {% elif campaign.state == 'upcoming' %}<p class="lede">The trivia opens {{ campaign.starts_at|date:"j F Y, g:i a" }}.</p>
+  {% elif campaign.state == 'closed' %}<p class="lede">The trivia has closed. Thank you for playing.</p>
+  {% else %}<p class="lede">Answer every question correctly to win. Your number can earn airtime once, so choose the prize you want to go for.</p>{% endif %}
+  <div class="vouchers">
+    {% for mode in modes %}<a class="voucher {{ mode.slug }}" href="{% url 'play' mode.slug %}" aria-label="{{ mode.name }}: {{ mode.question_count }} questions in {{ mode.seconds }} seconds for {{ mode.reward|intcomma }} naira">{% include 'trivia/_voucher.html' %}<span class="voucher-go">Play {{ mode.name }}</span></a>{% endfor %}
+  </div>
+</section>
+{% endblock %}

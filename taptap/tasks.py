@@ -1,7 +1,7 @@
 from __future__ import absolute_import, unicode_literals
 import random
 from django.conf import settings
-from celery.decorators import task
+from celery import shared_task
 from datetime import datetime, time
 from taptap.models import *
 # from recharge.models import UserCorrectAnswer
@@ -132,7 +132,7 @@ def test_recharge(username,difficulty,phone_number,amount):
 
 
 
-@task(name="taptap_sms")
+@shared_task(name="taptap_sms")
 def tap_sms():
     now=datetime.now()
     num_list=[]
@@ -187,7 +187,7 @@ def tap_sms():
 #     else:
 #         print("All numbers have played in the past three days")
 
-@task(name="delete_game")
+@shared_task(name="delete_game")
 def remove():
         time_diff = timezone.now() + timezone.timedelta(hours=1)
         now=datetime.now()
@@ -208,7 +208,7 @@ def remove():
 
 import ast
 import json
-@task(name="recharge_taptap")
+@shared_task(name="recharge_taptap")
 def recharge():
     time_diff = timezone.now() - timezone.timedelta(days=5)
     tap_score=Taptap.objects.all().order_by("-score")

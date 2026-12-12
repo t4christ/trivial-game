@@ -1,0 +1,14 @@
+{% extends 'trivia/staff/base.html' %}
+{% block panel %}
+<div class="head"><h1>Approved numbers</h1></div>
+<div class="split side">
+  <div><form class="filters"><input type="search" name="q" value="{{ search }}" placeholder="Search by number" aria-label="Search by number"><button class="btn btn-quiet">Search</button></form>
+    <div class="table">{% if page.object_list %}<table><thead><tr><th>Number</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for n in page %}<tr><td class="nowrap">{{ n.phone }}</td><td>{{ n.state }}</td><td><form method="post" action="{% url 'staff_number_remove' n.pk %}" onsubmit="return confirm('Remove {{ n.phone }}? It will no longer be able to play.')">{% csrf_token %}<button class="linklike">Remove</button></form></td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="empty">{% if search %}No approved number matches that.{% else %}No approved numbers yet. Nobody can register until you add some.{% endif %}</p>{% endif %}</div>
+    {% include 'trivia/staff/_pages.html' %}</div>
+  <form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<h2>Add numbers</h2>
+    {% for e in form.non_field_errors %}<p class="notice error">{{ e }}</p>{% endfor %}
+    {% for field in form %}{% include 'trivia/_field.html' %}{% endfor %}<button class="btn btn-wide">Add to the list</button></form>
+</div>
+{% endblock %}

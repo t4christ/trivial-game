@@ -3,7 +3,6 @@ from taptap.models import Taptap
 from django.utils import timezone
 from django.urls import reverse
 from accounts.models import MyUser
-from accounts.views import login_view
 from django.urls import reverse
 
 
@@ -31,12 +30,12 @@ class MyUserTest(TestCase):
     def test_username_label(self):
         user_w=MyUser.objects.get(username='temitayo')
         field_label = user_w._meta.get_field('username').verbose_name
-        self.assertEquals(field_label,'username')
+        self.assertEqual(field_label,'username')
 
     def test_first_name_label(self):
         user_w=MyUser.objects.get(username='temitayo')
         field_label = user_w._meta.get_field('first_name').verbose_name
-        self.assertEquals(field_label,'first name')
+        self.assertEqual(field_label,'first name')
 
 
 
@@ -65,5 +64,4 @@ class UserListViewTest(TestCase):
         resp = self.client.get(reverse('login'))
         self.assertEqual(resp.status_code, 200)
 
-        self.assertTemplateUsed(resp, 'login.html')
-)
+        self.assertTemplateUsed(resp, 'trivia/login.html')

@@ -1,0 +1,10 @@
+{% extends 'trivia/staff/base.html' %}
+{% block panel %}
+<div class="head"><h1>Upload questions</h1><a class="btn btn-quiet" href="{% url 'staff_question_template' %}">Download template</a></div>
+<form method="post" enctype="multipart/form-data" class="card" style="max-width:44rem">{% csrf_token %}
+  <p>One question per row: difficulty (Easy, Medium or Hard), the question, four options, then the letter of the correct one.</p>
+  {% include 'trivia/_field.html' with field=form.file %}
+  <div class="field"><label class="check">{{ form.replace }}<span>{{ form.replace.label }}</span></label><p class="help">{{ form.replace.help_text }}</p></div>
+  <button class="btn">Upload</button>
+</form>
+{% endblock %}

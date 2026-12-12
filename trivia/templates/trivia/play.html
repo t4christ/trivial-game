@@ -1,0 +1,27 @@
+{% extends 'trivia/base.html' %}{% load static %}
+{% block title %}{{ mode.name }} mode | Free Airtime Trivia{% endblock %}
+{% block body_class %}playing {{ mode.slug }}{% endblock %}
+{% block content %}
+<section class="narrow" id="ready">
+  <div class="voucher {{ mode.slug }} big">{% include 'trivia/_voucher.html' %}</div>
+  <h1>{{ mode.name }} mode</h1>
+  <p class="lede">Tap an answer, or type A, B, C or D. You move straight to the next question and can’t go back. The clock starts as soon as you press Start.</p>
+  {% if already_won %}<p class="notice">This number has already earned its airtime, so this game is just for fun.</p>{% endif %}
+  <p class="notice error" id="problem" role="alert" hidden></p>
+  <button class="btn btn-wide" id="start">Start</button>
+  <p class="after"><a href="{% url 'home' %}">Choose another mode</a></p>
+</section>
+<section id="game" hidden data-start="{% url 'start' mode.slug %}" data-csrf="{{ csrf_token }}">
+  <div class="game-bar">
+    <p id="progress" aria-live="polite"></p>
+    {% if campaign.song %}<button class="linklike" id="mute" type="button">Mute music</button><audio id="song" src="{{ campaign.song.url }}" loop preload="none"></audio>{% endif %}
+    <p id="clock" role="timer"><span id="seconds"></span><span class="unit">sec</span></p>
+  </div>
+  <div class="time"><div id="time-left"></div></div>
+  <h1 id="question" tabindex="-1"></h1>
+  <div id="options"></div>
+  <p class="keys">Type A, B, C or D to answer</p>
+</section>
+<section class="narrow" id="checking" hidden><h1 role="status">Checking your answers</h1><p class="lede" id="checking-note">Keep this page open.</p><button class="btn btn-wide" id="retry" hidden>Try again</button></section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'trivia/play.js' %}" defer></script>{% endblock %}

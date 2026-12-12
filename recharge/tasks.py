@@ -1,7 +1,7 @@
 from __future__ import absolute_import, unicode_literals
 import random
 from django.conf import settings
-from celery.decorators import task
+from celery import shared_task
 from datetime import datetime, time,date
 from recharge.models import UserCorrectAnswer,HighestScoreStatistic,PlayerStatistic,HighestLevelScore
 from accounts.models import MyUser
@@ -75,7 +75,7 @@ def test_recharge(player,difficulty,phone_number,amount):
             return recharge_session(player,difficulty,login_payload,url,phone_number,amount)
 
 
-@task(name="delete_airtime")
+@shared_task(name="delete_airtime")
 def remove_airtime():
     time_diff = timezone.now() - timezone.timedelta(hours=3)
     player_stat=UserCorrectAnswer.objects.all()
@@ -102,7 +102,7 @@ def remove_airtime():
 
 
 
-@task(name="recharge_airtime_level")
+@shared_task(name="recharge_airtime_level")
 def airtime_level():
         winner_arr=[]
         recharge_payload=[]
@@ -217,7 +217,7 @@ def airtime_level():
 
 
 
-@task(name="recharge_airtime")
+@shared_task(name="recharge_airtime")
 def airtime():
         current_day=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
         weekday = datetime.now().strftime('%A') 

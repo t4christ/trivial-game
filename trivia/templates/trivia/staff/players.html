@@ -1,0 +1,9 @@
+{% extends 'trivia/staff/base.html' %}
+{% block panel %}
+<div class="head"><h1>Players</h1><a class="btn btn-quiet" href="{% querystring export=1 page=None %}">Download list</a></div>
+<form class="filters"><input type="search" name="q" value="{{ search }}" placeholder="Phone, ward or village" aria-label="Search players"><button class="btn btn-quiet">Search</button></form>
+<div class="table">{% if page.object_list %}<table><thead><tr><th>Phone</th><th>Ward</th><th>Village</th><th>Registered</th><th class="num">Games</th><th class="num">Completed</th></tr></thead><tbody>
+{% for p in page %}<tr><td class="nowrap">{{ p.user.phone_number|default:p.user.username }}</td><td>{{ p.ward }}</td><td>{{ p.village }}</td><td class="nowrap">{{ p.user.created_at|date:"j M Y" }}</td><td class="num">{{ p.games }}</td><td class="num">{{ p.completed }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">No players{% if search %} match that{% else %} have registered yet{% endif %}.</p>{% endif %}</div>
+{% include 'trivia/staff/_pages.html' %}
+{% endblock %}

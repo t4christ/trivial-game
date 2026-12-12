@@ -1,0 +1,14 @@
+{% extends 'trivia/base.html' %}
+{% block title %}Register | Free Airtime Trivia{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Register to play</h1>
+  {% if not_eligible %}<p class="notice error" role="alert">{{ form.phone.errors.0 }}</p>{% endif %}
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    {% for field in form.visible_fields %}{% if field.name != 'accept_terms' %}{% include 'trivia/_field.html' with hide_errors=not_eligible %}{% endif %}{% endfor %}
+    {% include 'trivia/_terms_check.html' %}
+    <button class="btn btn-wide">Register</button>
+  </form>
+  <p class="after">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+</section>
+{% endblock %}

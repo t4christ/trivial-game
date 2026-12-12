@@ -1,0 +1,4 @@
+<div class="field{% if form.accept_terms.errors %} has-error{% endif %}">
+  <label class="check">{{ form.accept_terms }}<span>I agree to the <a href="{% url 'terms' %}" target="_blank">terms and conditions</a></span></label>
+  {% for error in form.accept_terms.errors %}<p class="error">{{ error }}</p>{% endfor %}
+</div>

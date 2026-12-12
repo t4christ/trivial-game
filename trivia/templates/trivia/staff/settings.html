@@ -1,0 +1,16 @@
+{% extends 'trivia/staff/base.html' %}
+{% block panel %}
+<div class="head"><h1>Settings</h1></div>
+<form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="notice error">{{ e }}</p>{% endfor %}
+  <div class="card"><h2>Branding and music</h2><div class="grid2">{% include 'trivia/_field.html' with field=form.party_name %}{% include 'trivia/_field.html' with field=form.party_short_name %}{% include 'trivia/_field.html' with field=form.logo %}{% include 'trivia/_field.html' with field=form.song %}{% include 'trivia/_field.html' with field=form.website_url %}</div></div>
+  <div class="card"><h2>Dates and limits</h2><div class="grid2">{% include 'trivia/_field.html' with field=form.starts_at %}{% include 'trivia/_field.html' with field=form.ends_at %}{% include 'trivia/_field.html' with field=form.games_per_3_hours %}</div></div>
+  <div class="card"><h2>Game modes</h2><p class="help">Each game draws exactly this mix, at random, starting with questions the player hasn’t seen.</p>{{ modes.management_form }}
+    <div class="table modes-table"><table><thead><tr><th>Mode</th><th>Easy</th><th>Medium</th><th>Hard</th><th>Seconds</th><th>Airtime (₦)</th></tr></thead><tbody>
+    {% for f in modes %}<tr><td>{{ f.id }}<b>{{ f.instance.name }}</b>{% for e in f.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}</td>{% for x in f.visible_fields %}<td>{{ x }}{% for e in x.errors %}<p class="error">{{ e }}</p>{% endfor %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><h2>Wards</h2>{{ wards.management_form }}<div class="grid2">{% for f in wards %}<div class="field{% if f.errors %} has-error{% endif %}">{{ f.id }}{{ f.name }}{% for e in f.name.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endfor %}</div></div>
+  <div class="card"><h2>Airtime</h2><div class="field"><label class="check">{{ form.payouts_enabled }}<span>Send airtime to winners automatically</span></label><p class="help">{{ form.payouts_enabled.help_text }}{% if not credentials %} The provider account isn’t connected yet.{% endif %}</p></div></div>
+  <div class="card">{% include 'trivia/_field.html' with field=form.terms %}</div>
+  <button class="btn">Save settings</button>
+</form>
+{% endblock %}

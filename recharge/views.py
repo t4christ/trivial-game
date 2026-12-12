@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.http import HttpResponse, HttpResponseRedirect, Http404
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 import datetime
 from datetime import time
 from datetime import datetime as xmas_time
@@ -35,6 +35,9 @@ from django.utils.datastructures import MultiValueDictKeyError
 
 
 sms_client = SmsClient()
+
+# For exports and maintenance pages that expose or change player data.
+staff_only = user_passes_test(lambda user: user.is_staff)
 
 from requests.auth import AuthBase
 
@@ -171,6 +174,7 @@ def del_question():
     return question
 
 
+@staff_only
 def load_question(request):
     answer()
 
@@ -317,6 +321,7 @@ def statistics(request):
 
 
 
+@staff_only
 def statistics_excel(request):
         time_day = timezone.now() - timezone.timedelta(days=1)
         time_hour = timezone.now() - timezone.timedelta(hours=1)
@@ -567,6 +572,7 @@ import xlwt
 from django.http import HttpResponse
 
 
+@staff_only
 def download_excel_data(request):
     response=HttpResponse(content_type='application/ms-excel')
     response['Content-Disposition'] = 'attachment; filename="wstreams_excel_data_%s.xls"'%datetime.datetime.now()
@@ -1847,6 +1853,7 @@ def send_invite(request):
 		data['Post']="This is not a post request"
 		return JsonResponse(data)
 	
+@staff_only
 def get_winners(request):
     high_score = PlayerStatistic.objects.all()
     # play_stat=PlayerStatistic.objects.all()
@@ -1861,6 +1868,7 @@ def get_winners(request):
     return HttpResponse("Well directed")
 
 
+@staff_only
 def download_exce_data(request):
     response=HttpResponse(content_type='application/ms-excel')
     response['Content-Disposition'] = 'attachment; filename="wstreams_excel_data_%s.xls"'%datetime.datetime.now()
