@@ -14,7 +14,7 @@
 <section id="game" hidden data-start="{% url 'start' mode.slug %}" data-csrf="{{ csrf_token }}">
   <div class="game-bar">
     <p id="progress" aria-live="polite"></p>
-    {% if campaign.song %}<button class="linklike" id="mute" type="button">Mute music</button><audio id="song" src="{{ campaign.song.url }}" loop preload="none"></audio>{% endif %}
+    <button class="linklike" id="mute" type="button">Mute music</button><audio id="song" src="{% if campaign.song %}{{ campaign.song.url }}{% else %}{% static 'audio/tapsound.mp3' %}{% endif %}" loop preload="none"></audio>
     <p id="clock" role="timer"><span id="seconds"></span><span class="unit">sec</span></p>
   </div>
   <div class="time"><div id="time-left"></div></div>

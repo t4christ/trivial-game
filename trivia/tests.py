@@ -103,6 +103,13 @@ class GameTest(Base):
         self.assertEqual(set(data['questions'][0]), {'text', 'options'})
         self.assertEqual(list(data['questions'][0]['options']), ['A', 'B', 'C', 'D'])
 
+    def test_original_soundtrack_until_a_song_is_uploaded(self):
+        self.assertContains(self.client.get('/play/easy/'), 'audio/tapsound.mp3')
+        Campaign.objects.update(song='campaign/ours.mp3')
+        page = self.client.get('/play/easy/')
+        self.assertContains(page, 'campaign/ours.mp3')
+        self.assertNotContains(page, 'tapsound')
+
     def test_each_mode_wins_its_prize(self):
         for mode, name, amount in [('easy', 'Easy', '100'), ('medium', 'Medium', '500'), ('hard', 'Hard', '1,000')]:
             Reward.objects.all().delete()

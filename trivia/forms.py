@@ -100,7 +100,7 @@ class CampaignForm(forms.ModelForm):
         }
         help_texts = {
             'logo': 'PNG or JPG. Shown on every page.',
-            'song': 'MP3, M4A, OGG or WAV. Plays during a game; players can mute it.',
+            'song': 'MP3, M4A, OGG or WAV. Plays during a game; players can mute it. The original soundtrack plays until you add one.',
             'starts_at': 'Lagos time. Leave empty to open straight away.',
             'ends_at': 'Lagos time.',
             'payouts_enabled': 'While off, winners wait in the Winners list and nothing is sent.',
